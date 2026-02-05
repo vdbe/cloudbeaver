@@ -1,10 +1,11 @@
-query authLogin($provider: ID!, $configuration: ID, $credentials: Object, $linkUser: Boolean, $forceSessionsLogout: Boolean) {
+query authLogin($provider: ID!, $configuration: ID, $credentials: Object, $linkUser: Boolean, $forceSessionsLogout: Boolean, $useHeaders: Boolean) {
   authInfo: authLogin(
     provider: $provider
     configuration: $configuration
     credentials: $credentials
     linkUser: $linkUser
     forceSessionsLogout: $forceSessionsLogout
+    useHeaders: $useHeaders
   ) {
     redirectLink
     authId

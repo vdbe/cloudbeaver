@@ -170,7 +170,7 @@ extend type Query {
     Associates new credentials with the active user when linkUser=true.
     Kills another user sessions if forceSessionsLogout=true.
     """
-    authLogin(provider: ID!, configuration: ID, credentials: Object, linkUser: Boolean, forceSessionsLogout: Boolean): AuthInfo!
+    authLogin(provider: ID!, configuration: ID, credentials: Object, linkUser: Boolean, forceSessionsLogout: Boolean, useHeaders: Boolean): AuthInfo! @since(version: "25.2.0")
 
     "Returns result of federated authentication task"
     federatedAuthTaskResult(taskId: String!): FederatedAuthResult! @since(version: "25.0.3")

@@ -57,6 +57,8 @@ public abstract class WebServiceBindingBase<API_TYPE extends DBWService> impleme
 
     private static final Log log = Log.getLog(WebServiceBindingBase.class);
 
+    private static final String HEADER_PREFIX = "X-Cloudbeaver-";
+
     private final Class<API_TYPE> apiInterface;
     private final API_TYPE serviceImpl;
     private final String schemaFileName;
@@ -190,12 +192,11 @@ public abstract class WebServiceBindingBase<API_TYPE extends DBWService> impleme
         HttpServletRequest request = GraphQLEndpoint.getServletRequestOrThrow(env);
         Map<String, Object> headers = new HashMap<>();
         Enumeration<String> headerNames = request.getHeaderNames();
-        String prefix = "X-Cloudbeaver-";
 
         while (headerNames.hasMoreElements()) {
             String name = headerNames.nextElement();
-            if (name.startsWith(prefix)) {
-                String key = name.substring(prefix.length());
+            if (name.startsWith(HEADER_PREFIX)) {
+                String key = name.substring(HEADER_PREFIX.length());
                 headers.put(key, request.getHeader(name));
             }
         }

@@ -41,12 +41,15 @@ public class WebServiceBindingAuth extends WebServiceBindingBase<DBWServiceAuth>
             .dataFetcher("authLogin", env -> {
                 Map<String, Object> credentials = getArgument(env, "credentials");
 
-                if (credentials == null) {
-                    credentials = new HashMap<>();
-                }
-                Map<String, Object> cloudbeaverHeaders = getCloudbeaverHeaders(env);
-                for (Map.Entry<String, Object> entry : cloudbeaverHeaders.entrySet()) {
-                    credentials.putIfAbsent(entry.getKey(), entry.getValue());
+                boolean useHeaders = CommonUtils.toBoolean(getArgument(env, "useHeaders"));
+                if (useHeaders) {
+                    if (credentials == null) {
+                        credentials = new HashMap<>();
+                    }
+                    Map<String, Object> cloudbeaverHeaders = getCloudbeaverHeaders(env);
+                    for (Map.Entry<String, Object> entry : cloudbeaverHeaders.entrySet()) {
+                        credentials.putIfAbsent(entry.getKey(), entry.getValue());
+                    }
                 }
 
                 return getService(env).authLogin(

@@ -41,13 +41,14 @@ public class WebGQLClient {
         .setPrettyPrinting()
         .create();
     public static final String GQL_AUTHENTICATE = """
-        query authLogin($provider: ID!, $configuration: ID, $credentials: Object, $linkUser: Boolean, $forceSessionsLogout: Boolean) {
+        query authLogin($provider: ID!, $configuration: ID, $credentials: Object, $linkUser: Boolean, $forceSessionsLogout: Boolean, $useHeaders: Boolean) {
           result: authLogin(
             provider: $provider
             configuration: $configuration
             credentials: $credentials
             linkUser: $linkUser
             forceSessionsLogout: $forceSessionsLogout
+            useHeaders: $useHeaders
           ) {
             authId
             authStatus
