@@ -20,6 +20,8 @@ import io.cloudbeaver.server.graphql.GraphQLEndpoint;
 import io.cloudbeaver.service.DBWBindingContext;
 import io.cloudbeaver.service.WebServiceBindingBase;
 import io.cloudbeaver.service.auth.impl.WebServiceAuthImpl;
+import java.util.HashMap;
+import java.util.Map;
 import org.jkiss.utils.CommonUtils;
 
 /**
@@ -36,14 +38,26 @@ public class WebServiceBindingAuth extends WebServiceBindingBase<DBWServiceAuth>
     @Override
     public void bindWiring(DBWBindingContext model) {
         model.getQueryType()
-            .dataFetcher("authLogin", env -> getService(env).authLogin(
-                getWebSession(env, false),
-                getArgumentVal(env, "provider"),
-                getArgument(env, "configuration"),
-                getArgument(env, "credentials"),
-                CommonUtils.toBoolean(getArgument(env, "linkUser")),
-                CommonUtils.toBoolean(getArgument(env, "forceSessionsLogout"))
-            ))
+            .dataFetcher("authLogin", env -> {
+                Map<String, Object> credentials = getArgument(env, "credentials");
+
+                if (credentials == null) {
+                    credentials = new HashMap<>();
+                }
+                Map<String, Object> cloudbeaverHeaders = getCloudbeaverHeaders(env);
+                for (Map.Entry<String, Object> entry : cloudbeaverHeaders.entrySet()) {
+                    credentials.putIfAbsent(entry.getKey(), entry.getValue());
+                }
+
+                return getService(env).authLogin(
+                    getWebSession(env, false),
+                    getArgumentVal(env, "provider"),
+                    getArgument(env, "configuration"),
+                    credentials,
+                    CommonUtils.toBoolean(getArgument(env, "linkUser")),
+                    CommonUtils.toBoolean(getArgument(env, "forceSessionsLogout"))
+                );
+            })
             .dataFetcher("federatedAuthTaskResult", env -> getService(env).federatedAuthTaskResult(
                 getWebSession(env, false),
                 getArgumentVal(env, "taskId")

@@ -46,6 +46,9 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.lang.reflect.*;
+import java.util.Enumeration;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Web service implementation
@@ -180,6 +183,24 @@ public abstract class WebServiceBindingBase<API_TYPE extends DBWService> impleme
             throw new DBWebException("Argument '" + name + "' is null");
         }
         return value;
+    }
+
+    @Nullable
+    protected static Map<String, Object> getCloudbeaverHeaders(@NotNull DataFetchingEnvironment env) {
+        HttpServletRequest request = GraphQLEndpoint.getServletRequestOrThrow(env);
+        Map<String, Object> headers = new HashMap<>();
+        Enumeration<String> headerNames = request.getHeaderNames();
+        String prefix = "X-Cloudbeaver-";
+
+        while (headerNames.hasMoreElements()) {
+            String name = headerNames.nextElement();
+            if (name.startsWith(prefix)) {
+                String key = name.substring(prefix.length());
+                headers.put(key, request.getHeader(name));
+            }
+        }
+
+        return headers;
     }
 
     private class ServiceInvocationHandler implements InvocationHandler {
